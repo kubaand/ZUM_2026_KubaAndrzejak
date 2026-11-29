@@ -163,7 +163,7 @@ Etykiety przejęto z manifestów dostawcy. Nie wykonywano samodzielnej oceny med
 
 # Znane ograniczenia
 
-* Powiązanie źródła z klasą. Niektóre kolekcje zawierają wyłącznie jedną klasę. rsna dostarcza zdjęcia negatywne, a m.in. sirm, ricord i stonybrook pozytywne. Model może wykorzystywać napisy, kontrast lub inne cechy kolekcji do przewidywania etykiety.
+* Powiązanie źródła z klasą. Niektóre kolekcje zawierają wyłącznie jedną klasę. rsna dostarcza zdjęcia negatywne, a m.in. sirm, ricord i stonybrook pozytywne. Model może wykorzystywać napisy, kontrast lub inne cechy kolekcji do przewidywania etykiety. W zbiorze walidacyjnym `rsna` zawiera wyłącznie zdjęcia z etykietą `negative`, a m.in. `sirm`, `ricord` i `stonybrook` wyłącznie zdjęcia z etykietą `positive`. Model może więc wykorzystywać napisy, kontrast lub kadrowanie do przewidywania etykiety. Aby ograniczyć wpływ różnic między kolekcjami na interpretację wyników, oprócz globalnego macro-F1 porównujemy modele na tych samych zdjęciach w obrębie każdej kolekcji. Dla kolekcji z obiema klasami raportujemy macro-F1 i liczebności klas, a dla kolekcji z jedną klasą podajemy odsetek poprawnych predykcji. Takie porównanie pozwala sprawdzić, czy przewaga modelu utrzymuje się w obrębie tego samego źródła. Nadal możliwe jest, że model wykorzystuje cechy związane z pochodzeniem zdjęć.
 
 * Różne rozkłady danych. W train około 84,27% zdjęć jest pozytywnych, podczas gdy validation i final test są niemal zbalansowane. Między podzbiorami różni się również udział źródeł, co może wpływać na wyniki.
 
@@ -184,7 +184,7 @@ Etykiety przejęto z manifestów dostawcy. Nie wykonywano samodzielnej oceny med
 ## Protokół (Zadanie 1)
 
 * Jednostka generalizacji: [pacjent]
-* Podział: [train/validation/test, skorygowany po audycie. Usunięto nadmiarowe dokładne kopie oraz oba wpisy obrazu ze sprzecznymi etykietami. Dla grup powiązanych ID występujących w kilku podzbiorach zachowano pierwszeństwo test → validation → train, wykluczając wszystkie zdjęcia powiązanych ID z podzbiorów o niższym pierwszeństwie. Łącznie wykluczono 118 wpisów. Sprawdzono rozłączność utworzonych grup oraz unikalność dokładnych haszy w końcowym zbiorze.]
+* Podział: [train/validation/test, skorygowany po audycie. Usunięto nadmiarowe dokładne kopie oraz oba wpisy obrazu ze sprzecznymi etykietami. Dla grup powiązanych ID występujących w kilku podzbiorach zachowano pierwszeństwo test → validation → train, wykluczając wszystkie zdjęcia powiązanych ID z podzbiorów o niższym pierwszeństwie. Łącznie wykluczono 119 wpisów. Sprawdzono rozłączność utworzonych grup oraz unikalność dokładnych haszy w końcowym zbiorze.]
 * Metryka główna i pomocnicze: [główną metryką jest macro-F1, przypisująca równą wagę wynikowi F1 każdej klasy. Jest to uzasadnione niezbalansowaniem train, w którym około 84,27% zdjęć ma etykietę pozytywną. Pomocniczo raportowane będą accuracy, precision i recall klasy pozytywnej oraz macierz pomyłek. Metryki będą liczone na poziomie zdjęć.]
 * Seed: [42]
 * Final test: zamrożony w commicie z tagiem `task-1`, identyfikatory w `splits/`. Jeśli podział był później poprawiany, podaj commit poprawionej wersji i opisz zmianę w dzienniku zmian.
@@ -201,8 +201,8 @@ Wyniki na validation:
 
 | Podejście | Zadanie | Metryka główna | Metryki pomocnicze | Czas i sprzęt | Uwagi |
 |---|---|---|---|---|---|
-| Trivial baseline | 2 | | | | |
-| Baseline | 2 | | | | |
+| DummyClassifier | 2 | Macro F1: 0.332991 | Accuracy: 49,92%; precision `positive`: 49,92%; recall `positive`: 100,00% | 0.004 s, CPU Intel Core i9-14900KF | `most_frequent` — zawsze przewiduje `positive`, najczęstszą klasę w train. |
+| Regresja logistyczna | 2 | Macro-F1: 0.670495 | Accuracy: 68,89%; precision `positive`: 62,76%; recall `positive`: 92,68% | 67.68 s, CPU Intel Core i9-14900KF | Wektor pikseli zmniejszonego zdjęcia RTG w skali szarości. |
 | Podejście pretrained | 3 | | | | |
 | Rozszerzenie | 4 | | | | |
 

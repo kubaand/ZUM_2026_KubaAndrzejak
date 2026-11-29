@@ -1,0 +1,17 @@
+source,model,n_negative,n_positive,accuracy,macro_f1
+actmed,DummyClassifier,29,2,0.06451612903225806,0.06060606060606061
+actmed,LogisticRegression,29,2,0.16129032258064516,0.16041666666666665
+bimcv,DummyClassifier,257,3132,0.9241664207730894,0.48029443336911515
+bimcv,LogisticRegression,257,3132,0.8601357332546474,0.5046116175509147
+cohen,DummyClassifier,77,19,0.19791666666666666,0.16521739130434782
+cohen,LogisticRegression,77,19,0.4166666666666667,0.4156521739130435
+fig1,DummyClassifier,0,2,1.0,
+fig1,LogisticRegression,0,2,1.0,
+ricord,DummyClassifier,0,61,1.0,
+ricord,LogisticRegression,0,61,0.9180327868852459,
+rsna,DummyClassifier,3869,0,0.0,
+rsna,LogisticRegression,3869,0,0.48203670199017834,
+sirm,DummyClassifier,0,65,1.0,
+sirm,LogisticRegression,0,65,0.9692307692307692,
+stonybrook,DummyClassifier,0,938,1.0,
+stonybrook,LogisticRegression,0,938,0.9339019189765458,
