@@ -229,6 +229,7 @@ Pełny zapis jest w `final_system.md`. [Krótkie uzasadnienie wyboru na podstawi
 | Data | Zadanie | Co zmieniono i dlaczego |
 |---|---|---|
 | 08.11.2026 | Zadanie 1 | Audyt danych, usunięcie duplikatów - uniknięcie przecieku danych, plik pair_decisions.csv zawierający wynmik maualnego wybierania kopii stworzony i dodany do results|
+| 29.11.2026 | Zadanie 2 | Porównano `DummyClassifier` i regresję logistyczną na zbiorze walidacyjnym, aby ustalić punkt odniesienia dla kolejnych modeli. Zapisano metryki, predykcje i macierze pomyłek. Przeanalizowano pięć błędów i porównano wyniki w obrębie źródeł danych. |
 
 ## Licencja projektu
 
