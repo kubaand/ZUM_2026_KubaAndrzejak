@@ -1,0 +1,12 @@
+source,true_label,Nowy błąd,Oba błędnie,Oba poprawnie,Poprawiony błąd
+actmed,negative,3,24,0,2
+actmed,positive,0,0,2,0
+bimcv,negative,22,224,0,11
+bimcv,positive,69,13,2824,226
+cohen,negative,17,44,5,11
+cohen,positive,0,0,18,1
+fig1,positive,1,0,1,0
+ricord,positive,0,0,56,5
+rsna,negative,164,439,1701,1565
+sirm,positive,5,1,58,1
+stonybrook,positive,33,2,843,60

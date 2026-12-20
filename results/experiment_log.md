@@ -12,7 +12,7 @@
 * Sposób wyboru hiperparametrów (na validation albo walidacją krzyżową w obrębie train): Strategię `most_frequent` przyjęto jako regułę baseline’u. W notebooku nie przeprowadzono strojenia.
 * Seed: 42
 * Wynik na validation (metryka główna i pomocnicze): macro-F1 = 0,332991, accuracy = 49,92%, precision klasy `positive` = 49,92%, recall klasy `positive` = 100,00%.
-* Koszt (czas, sprzęt, pamięć): `fit()` trwał 0.004 s. CPU Intel Core i9-14900KF, 63,8 GiB dostępnej pamięci RAM.
+* Koszt (czas, sprzęt, pamięć): `fit()` trwał 0,004779 s. CPU Intel Core i9-14900KF, 63,8 GiB dostępnej pamięci RAM.
 * Pliki z wynikami w `results/`: Tak.
 * Commit: Commit oznaczony tagiem task-2.
 * Wnioski: Model zawsze przewidywał `positive`. Trafił wszystkie 4219 przykładów pozytywnych i pomylił wszystkie 4232 przykłady negatywne. Pokazuje to, dlaczego przy porównywaniu modeli warto uwzględnić macro-F1 obok accuracy.
@@ -43,3 +43,23 @@ Przeanalizowano pięć błędnych predykcji na zbiorze walidacyjnym: trzy fałsz
 
   Wszystkie trzy pokazane błędy fałszywie pozytywne pochodzą z RSNA. W tak małej próbce trudno ustalić, czy większe znaczenie miały cechy poszczególnych zdjęć, czy cechy wspólne dla tego źródła.
 * Porównanie według źródła: Oba modele oceniono na tych samych zdjęciach w obrębie każdej kolekcji walidacyjnej. Regresja logistyczna uzyskała wyższe macro-F1 niż `DummyClassifier` we wszystkich trzech kolekcjach z obiema klasami: `actmed` (0,1604 wobec 0,0606), `bimcv` (0,5046 wobec 0,4803) i `cohen` (0,4157 wobec 0,1652). Wynik dla `actmed` należy interpretować ostrożnie, ponieważ obejmuje tylko dwa zdjęcia pozytywne. Dla kolekcji z jedną klasą raportowano odsetek poprawnych predykcji dla tej klasy.
+
+## 03 Wpis: Zamrożony ResNet-50 i regresja logistyczna
+
+* Data: 19.12.2026
+* Zadanie: 3
+* Poziom (A, B albo C): B
+* Cel albo hipoteza: Sprawdzenie, czy cechy z zamrożonego ResNet-50 pozwalają regresji logistycznej uzyskać wyższe macro-F1 niż reprezentacja pikselowa 64 × 64 z Zadania 2.
+* Model pretrained: Użyto konwolucyjnego encodera ResNet-50 V1.5 z wagami `ResNet50_Weights.IMAGENET1K_V2`. Celem pretrainingu była nadzorowana klasyfikacja obrazów ImageNet-1K do 1000 kategorii. Dokumentacja TorchVision nie podaje odrębnej licencji dla tego checkpointu. [Dokumentacja wag](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html)
+* Reprezentacja i preprocessing: Zdjęcia konwertowano do RGB, skalowano krótszy bok do 232 pikseli i wycinano centralny kadr 224 × 224. Piksele przeskalowano do przedziału [0, 1] i znormalizowano według stałych ImageNet. Warstwę `fc` zastąpiono przez `Identity()`, uzyskując wektor 2048 cech po globalnym uśrednieniu map cech. Rozmiar 224 × 224 wynika z transformacji użytej w eksperymencie. Dokumentacja wag nie określa maksymalnego rozmiaru wejścia architektury.
+* Model i hiperparametry: `Pipeline` z `StandardScaler()` i `LogisticRegression(C=1.0, solver="lbfgs", max_iter=5000, random_state=42)`.
+* Co jest zamrożone, a co trenowane: Wagi encodera i statystyki BatchNorm pozostały zamrożone. Encoder pracował w trybie `eval()`. Statystyki `StandardScaler` oraz współczynniki i wyraz wolny regresji logistycznej dopasowano wyłącznie na train.
+* Sposób wyboru hiperparametrów: Uruchomiono jedną konfigurację, z tymi samymi hiperparametrami regresji logistycznej co w baseline. Validation posłużył do oceny.
+* Seed: 42, przekazany jako `random_state` regresji logistycznej.
+* Wynik na validation (8451 zdjęć): Macro-F1 = 0,873318, accuracy = 87,45%, precision klasy `positive` = 81,38%, recall klasy `positive` = 97,06%. Na tych samych zdjęciach baseline uzyskał macro-F1 = 0,670495. Różnica wyniosła +20,28 p.p.
+* Koszt (czas, sprzęt, pamięć): Ekstrakcja cech na NVIDIA GeForce RTX 4090 trwała 662.8 s s dla train i 89.8 s dla validation, łącznie 752,6 s. Szczytowa pamięć GPU zaalokowana przez PyTorch wyniosła 0,75 GiB. Dopasowanie `Pipeline` na CPU Intel Core i9-14900KF trwało 3,90 s. W Zadaniu 2 przygotowanie cech zajęło 325,5 s, a dopasowanie 67,68 s.
+* Pliki z wynikami w `results/`: `validation/task3_by_source.csv` i `validation/task3_paired_errors.csv`.
+* Commit: Tak.
+* Analiza błędów: ResNet poprawił 1882 błędy baseline’u i wprowadził 314 nowych. Liczba wyników fałszywie pozytywnych spadła z 2320 do 937, a fałszywie negatywnych z 309 do 124. Największą poprawę odnotowano w RSNA, gdzie model poprawił 1565 błędów i wprowadził 164 nowe. W BIMCV popełnił o 157 błędów mniej dla klasy `positive` i o 11 więcej dla klasy `negative`.
+* Porównanie według źródła: W zbiorach zawierających obie klasy macro-F1 wzrosło nieznacznie w BIMCV (0,5046 → 0,5059), a spadło w Cohen (0,4157 → 0,3640) i Actualmed (0,1604 → 0,1290). Actualmed zawierał tylko dwa zdjęcia pozytywne. W RSNA, które na validation zawierało wyłącznie zdjęcia `negative`, odsetek poprawnych predykcji wzrósł z 48,20% do 84,41%.
+* Wnioski: Podejście pretrained uzyskało wyższe macro-F1 na zamrożonym validation. Na RSNA przypadło 1401 z 1568 błędów mniej, czyli około 89% całkowitej redukcji. Zależność między źródłem a etykietą ogranicza wnioski o generalizacji na nowe kolekcje RTG. Porównanie obejmuje łączny efekt zmiany reprezentacji i preprocessingu, ponieważ baseline używa całego zdjęcia w skali szarości 64 × 64, a ResNet centralnego kadru RGB 224 × 224.

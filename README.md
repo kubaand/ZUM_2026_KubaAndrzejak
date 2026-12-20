@@ -201,9 +201,9 @@ Wyniki na validation:
 
 | Podejście | Zadanie | Metryka główna | Metryki pomocnicze | Czas i sprzęt | Uwagi |
 |---|---|---|---|---|---|
-| DummyClassifier | 2 | Macro F1: 0.332991 | Accuracy: 49,92%; precision `positive`: 49,92%; recall `positive`: 100,00% | 0.004 s, CPU Intel Core i9-14900KF | `most_frequent` — zawsze przewiduje `positive`, najczęstszą klasę w train. |
+| DummyClassifier | 2 | Macro F1: 0.332991 | Accuracy: 49,92%; precision `positive`: 49,92%; recall `positive`: 100,00% | 0,004779 s, CPU Intel Core i9-14900KF | `most_frequent` — zawsze przewiduje `positive`, najczęstszą klasę w train. |
 | Regresja logistyczna | 2 | Macro-F1: 0.670495 | Accuracy: 68,89%; precision `positive`: 62,76%; recall `positive`: 92,68% | 67.68 s, CPU Intel Core i9-14900KF | Wektor pikseli zmniejszonego zdjęcia RTG w skali szarości. |
-| Podejście pretrained | 3 | | | | |
+| Zamrożony ResNet-50 + regresja logistyczna | 3 | Macro-F1: 0.873318 | Accuracy: 87,45%; precision `positive`: 81,38%; recall `positive`: 97,06% | Ekstrakcja cech train i validation: 752,6 s na NVIDIA RTX 4090 (szczyt 0,75 GiB pamięci GPU zaalokowanej przez PyTorch). Dopasowanie klasyfikatora: 3,77 s na CPU Intel Core i9-14900KF. | 2048 cech z wag ImageNet-1K V2. Macro-F1 wyższe o 20,28 p.p. względem regresji logistycznej na pikselach 64 × 64 na tym samym zbiorze validation. |
 | Rozszerzenie | 4 | | | | |
 
 Wynik na final test, wyłącznie dla finalnego systemu i dopiero po utworzeniu tagu `final-freeze`:
@@ -218,7 +218,19 @@ Pełny zapis jest w `final_system.md`. [Krótkie uzasadnienie wyboru na podstawi
 
 ## Reprodukcja
 
-[Wersja Pythona, instalacja środowiska, pobranie danych, kolejność uruchamiania notebooków albo skryptów, sprzęt, przybliżony czas.]
+Eksperymenty wykonano na Windows z Pythonem 3.13.11. W katalogu repozytorium uruchom w PowerShellu:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+```
+
+Pobierz [COVIDx CXR-2 v7](https://www.kaggle.com/datasets/andyczhao/covidx-cxr2). Umieść foldery `train/` i `val/` oraz pliki `train.txt` i `val.txt` w katalogu `Dane` obok repozytorium. Zamrożone listy zdjęć są w `splits/`.
+
+Uruchom kolejno `notebooks/02_baseline.ipynb` oraz `notebooks/03_pretrained.ipynb`. Drugi notebook korzysta z predykcji baseline’u i przy pierwszym uruchomieniu pobiera wagi ResNet-50.
+
+Przygotowanie cech i dopasowanie baseline’u zajęły około **6 min 33 s** na Intel Core i9-14900KF. W Zadaniu 3 ekstrakcja cech trwała **12 min 54 s** na RTX 4090, a dopasowanie klasyfikatora **3.77 s** na CPU.
 
 ## Ograniczenia
 
@@ -230,6 +242,7 @@ Pełny zapis jest w `final_system.md`. [Krótkie uzasadnienie wyboru na podstawi
 |---|---|---|
 | 08.11.2026 | Zadanie 1 | Audyt danych, usunięcie duplikatów - uniknięcie przecieku danych, plik pair_decisions.csv zawierający wynmik maualnego wybierania kopii stworzony i dodany do results|
 | 29.11.2026 | Zadanie 2 | Porównano `DummyClassifier` i regresję logistyczną na zbiorze walidacyjnym, aby ustalić punkt odniesienia dla kolejnych modeli. Zapisano metryki, predykcje i macierze pomyłek. Przeanalizowano pięć błędów i porównano wyniki w obrębie źródeł danych. |
+| 19.12.2026 | Zadanie 3 | Dodano zamrożony ResNet-50 z regresją logistyczną i porównano go z baseline’em na tym samym zbiorze `validation`. Zapisano koszt obliczeniowy i przeanalizowano błędy z podziałem na źródła danych.|
 
 ## Licencja projektu
 
